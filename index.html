@@ -38,10 +38,11 @@
           <div class="meter pressure-meter"><div id="pressureBar" class="meter-fill"></div><span class="threshold t50">50</span><span class="threshold t75">75</span></div>
         </div>
         <div class="progress-group">
-          <div class="progress-header"><span>装备生产目标</span><strong id="productionText">0 / 5200</strong></div>
+          <div class="progress-header"><span>装备生产目标</span><strong id="productionText">0 / 6200</strong></div>
           <div class="meter production-meter"><div id="productionBar" class="meter-fill"></div></div>
         </div>
         <div id="economyFacts" class="fact-grid"></div>
+        <div id="projectStrip" class="bond-strip" aria-live="polite"></div>
         <div id="bondStrip" class="bond-strip" aria-live="polite"></div>
       </article>
 
@@ -80,7 +81,18 @@
         <span id="turnDirective" class="turn-directive">第 1 月命令待下达</span>
       </div>
       <div id="actionGrid" class="action-grid"></div>
-      <p class="action-footnote">下达命令后将立即进行当月结算，操作不可撤回。</p>
+      <div class="turn-end-bar" aria-label="结束回合操作栏">
+        <div class="end-turn-copy">
+          <span class="end-turn-kicker">NO ADDITIONAL POLICY</span>
+          <strong>本月不执行额外政策，保留政治点</strong>
+          <span id="endTurnPreview" class="end-turn-preview">正在计算月末结果…</span>
+        </div>
+        <div class="end-turn-command">
+          <span id="endTurnStatus" class="end-turn-status">可随时结束本回合</span>
+          <button id="endTurnButton" class="end-turn-button" type="button">结束本回合</button>
+        </div>
+      </div>
+      <p class="action-footnote">上方九项为本月政策；下方按钮只推进时间并进行月末结算。</p>
     </section>
   </main>
 
@@ -97,11 +109,12 @@
   <dialog id="rulesDialog" class="modal rules-modal">
     <div class="modal-header"><div><p class="section-kicker">OPERATIONS MANUAL</p><h2>玩法说明</h2></div><button id="rulesClose" class="icon-button" type="button" aria-label="关闭玩法说明">×</button></div>
     <div class="rules-content">
-      <section><h3>你的任务</h3><p>24 个月内生产至少 <strong>5200</strong> 装备，同时保持压力低于 100、稳定度高于 0。第 7 月战争自动爆发。</p></section>
-      <section><h3>每月流程</h3><p>只能选择一项行动。行动生效后，依次结算生产、政治点、动员压力、民用支撑压力、长期战争、债券到期与高压稳定度损失。</p></section>
+      <section><h3>你的任务</h3><p>24 个月内生产至少 <strong>6200</strong> 装备；结算时压力必须低于 75、稳定度至少为 30，并且没有未结算的延期代价。第 7 月战争自动爆发。</p></section>
+      <section><h3>每月流程</h3><p>每月可选择一项政策，也可以结束回合。行动生效后，依次结算到期项目、生产、政治点、动员压力、民用支撑压力、长期战争、债券与占领区风险，以及高压稳定度损失。</p></section>
       <section><h3>关键公式</h3><p>军事负载＝军用工厂＋0.5×船坞；支撑率＝民用工厂÷军事负载；月产量＝军工×8×动员倍率×支撑倍率×压力倍率。</p></section>
-      <section><h3>压力为何增加</h3><p>高动员、民用支撑不足、战争超过 12 个月与到期债券都会推高压力。压力 50 起降低产量；压力 75 起每月额外损失 2 稳定度。</p></section>
-      <section><h3>胜负</h3><p>压力达到 100 或稳定度降至 0 会立即失败。完成第 24 月后，装备达标且国家未崩溃即可胜利。</p></section>
+      <section><h3>建设与转换</h3><p>新建工厂需要 2 个月投产，但能保留民用基础；工厂转换当月生效，却会降低支撑率并立即增加压力。</p></section>
+      <section><h3>压力为何增加</h3><p>高动员、民用支撑不足、战争超过 9 个月、到期债券与占领区治理反噬都会推高压力。压力 50 起降低产量并持续损失稳定度。</p></section>
+      <section><h3>胜负</h3><p>压力达到 100 或稳定度降至 0 会立即失败。第 24 月还需满足装备、压力、稳定度和延期代价四项条件。</p></section>
     </div>
     <button id="rulesDone" class="primary-button" type="button">返回指挥部</button>
   </dialog>
