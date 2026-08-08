@@ -599,7 +599,6 @@ function renderActions() {
   endTurnButton.textContent = actionLocked && endTurnAvailability.enabled ? "正在结算…" : END_TURN_DEFINITION.title;
   $("endTurnPreview").textContent = getActionPreview(END_TURN_DEFINITION.id);
   $("endTurnStatus").textContent = actionLocked && endTurnAvailability.enabled ? "命令已下达" : endTurnAvailability.reason;
-  endTurnButton.addEventListener("click", () => settleTurn(END_TURN_DEFINITION.id), { once: true });
 }
 
 function renderChart() {
@@ -709,6 +708,9 @@ function restartGame() {
 }
 
 function bindStaticEvents() {
+  // 结束回合按钮是固定 DOM 节点，只在初始化时绑定一次。
+  // 若在 renderActions 中重复绑定，渲染数次后一次点击会连续结算多个回合。
+  $("endTurnButton").addEventListener("click", () => settleTurn(END_TURN_DEFINITION.id));
   $("rulesButton").addEventListener("click", () => $("rulesDialog").showModal());
   $("rulesClose").addEventListener("click", () => $("rulesDialog").close());
   $("rulesDone").addEventListener("click", () => $("rulesDialog").close());
