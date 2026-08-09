@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171c1e">
   <meta name="description" content="《战时工业：动员与崩溃》——经济系统交互原型">
   <title>战时工业：动员与崩溃</title>
   <link rel="stylesheet" href="styles.css">
@@ -12,13 +13,20 @@
   <header class="command-header">
     <div class="brand-row">
       <div>
-        <p class="eyebrow">WAR INDUSTRY / ECONOMIC PROTOTYPE</p>
+        <p class="eyebrow">战时生产委员会 · 经济模拟原型</p>
         <h1>战时工业：动员与崩溃</h1>
       </div>
       <div class="header-tools">
         <span id="phaseBadge" class="phase-badge">和平准备期</span>
         <button id="rulesButton" class="text-button" type="button">玩法说明</button>
       </div>
+    </div>
+    <div class="campaign-progress">
+      <div class="campaign-progress__label">
+        <span>24个月动员周期</span>
+        <span>第7月进入战争</span>
+      </div>
+      <div id="campaignTrack" class="campaign-track" aria-label="24个月战役进度"></div>
     </div>
     <div id="topStats" class="top-stats" aria-label="国家状态总览"></div>
   </header>
@@ -28,7 +36,7 @@
       <article class="panel economy-panel">
         <div class="section-heading">
           <div>
-            <p class="section-kicker">ECONOMIC COMMAND</p>
+            <p class="section-kicker">经济态势</p>
             <h2>国家经济状态</h2>
           </div>
           <span id="riskLabel" class="risk-label">● 运转稳定</span>
@@ -49,7 +57,7 @@
       <article class="panel chart-panel">
         <div class="section-heading compact-heading">
           <div>
-            <p class="section-kicker">24-MONTH RECORD</p>
+            <p class="section-kicker">24个月趋势</p>
             <h2>经济趋势</h2>
           </div>
           <div class="chart-legend" aria-label="图例">
@@ -65,7 +73,7 @@
 
       <article class="panel log-panel">
         <div class="section-heading compact-heading">
-          <div><p class="section-kicker">FIELD REPORT</p><h2>回合日志</h2></div>
+          <div><p class="section-kicker">战报记录</p><h2>回合日志</h2></div>
           <span class="log-hint">最近 10 条</span>
         </div>
         <ol id="eventLog" class="event-log" aria-live="polite"></ol>
@@ -75,7 +83,7 @@
     <section id="actions" class="panel actions-panel" aria-labelledby="actionsTitle">
       <div class="section-heading">
         <div>
-          <p class="section-kicker">ONE ORDER PER MONTH</p>
+          <p class="section-kicker">本月只能签发一道命令</p>
           <h2 id="actionsTitle">选择本月主要行动</h2>
         </div>
         <span id="turnDirective" class="turn-directive">第 1 月命令待下达</span>
@@ -83,7 +91,7 @@
       <div id="actionGrid" class="action-grid"></div>
       <div class="turn-end-bar" aria-label="结束回合操作栏">
         <div class="end-turn-copy">
-          <span class="end-turn-kicker">NO ADDITIONAL POLICY</span>
+          <span class="end-turn-kicker">不追加政策</span>
           <strong>本月不执行额外政策，保留政治点</strong>
           <span id="endTurnPreview" class="end-turn-preview">正在计算月末结果…</span>
         </div>
@@ -100,14 +108,14 @@
 
   <dialog id="messageDialog" class="modal message-modal">
     <div class="modal-mark" aria-hidden="true">!</div>
-    <p class="section-kicker">NATIONAL BULLETIN</p>
+    <p class="section-kicker">国家公报</p>
     <h2 id="messageTitle">国家公告</h2>
     <p id="messageBody"></p>
     <button id="messageClose" class="primary-button" type="button">确认并继续</button>
   </dialog>
 
   <dialog id="rulesDialog" class="modal rules-modal">
-    <div class="modal-header"><div><p class="section-kicker">OPERATIONS MANUAL</p><h2>玩法说明</h2></div><button id="rulesClose" class="icon-button" type="button" aria-label="关闭玩法说明">×</button></div>
+    <div class="modal-header"><div><p class="section-kicker">指挥手册</p><h2>玩法说明</h2></div><button id="rulesClose" class="icon-button" type="button" aria-label="关闭玩法说明">×</button></div>
     <div class="rules-content">
       <section><h3>你的任务</h3><p>24 个月内生产至少 <strong>6200</strong> 装备；结算时压力必须低于 75、稳定度至少为 30，并且没有未结算的延期代价。第 7 月战争自动爆发。</p></section>
       <section><h3>每月流程</h3><p>每月可选择一项政策，也可以结束回合。行动生效后，依次结算到期项目、生产、政治点、动员压力、民用支撑压力、长期战争、债券与占领区风险，以及高压稳定度损失。</p></section>
@@ -120,7 +128,7 @@
   </dialog>
 
   <dialog id="resultDialog" class="modal result-modal">
-    <p id="resultKicker" class="section-kicker">CAMPAIGN COMPLETE</p>
+    <p id="resultKicker" class="section-kicker">战役结算</p>
     <h2 id="resultTitle">战役结算</h2>
     <p id="resultReason" class="result-reason"></p>
     <div id="resultStats" class="result-stats"></div>

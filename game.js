@@ -470,11 +470,27 @@ function getPhase() {
 }
 
 function render() {
+  renderCampaignTrack();
   renderTopStats();
   renderEconomy();
   renderActions();
   renderChart();
   renderLog();
+}
+
+function renderCampaignTrack() {
+  const track = $("campaignTrack");
+  if (track.setAttribute) {
+    track.setAttribute("aria-label", `24个月战役进度，当前第 ${state.turn} 月，第 ${CONFIG.warStartTurn} 月进入战争`);
+  }
+  track.innerHTML = Array.from({ length: CONFIG.totalTurns }, (_, index) => {
+    const month = index + 1;
+    const classes = ["campaign-tick"];
+    if (month < state.turn) classes.push("is-past");
+    if (month === state.turn) classes.push("is-current");
+    if (month === CONFIG.warStartTurn) classes.push("is-war");
+    return `<span class="${classes.join(" ")}" aria-hidden="true"><i></i><b>${String(month).padStart(2, "0")}</b></span>`;
+  }).join("");
 }
 
 function renderTopStats() {
@@ -497,7 +513,8 @@ function renderTopStats() {
   $("topStats").innerHTML = stats.map(([label,value,sub], index) => {
     const danger = (index === 5 && state.pressure >= 75) || (index === 6 && state.stability <= 20);
     const warning = (index === 5 && state.pressure >= 50 && state.pressure < 75) || (index === 4 && support < .75);
-    return `<div class="stat"><span class="stat-label">${label}${sub ? ` · ${sub}` : ""}</span><strong class="stat-value ${danger ? "danger" : warning ? "warning" : ""}">${value}</strong></div>`;
+    const priority = index === 5 || index === 8 ? "stat-priority" : "";
+    return `<div class="stat stat-${index + 1} ${priority}"><span class="stat-label">${label}${sub ? ` · ${sub}` : ""}</span><strong class="stat-value ${danger ? "danger" : warning ? "warning" : ""}">${value}</strong></div>`;
   }).join("");
   $("phaseBadge").textContent = phase.name;
   $("phaseBadge").style.borderColor = state.turn >= CONFIG.warStartTurn ? "var(--red-bright)" : "var(--amber)";
@@ -722,6 +739,8 @@ function bindStaticEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const dashboard = document.querySelector(".dashboard");
+  dashboard.insertBefore($("actions"), dashboard.firstElementChild);
   bindStaticEvents();
   restartGame();
 });
