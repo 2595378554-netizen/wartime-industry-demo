@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171c1e">
+  <meta name="theme-color" content="#101516">
   <meta name="description" content="《战时工业：动员与崩溃》——经济系统交互原型">
   <title>战时工业：动员与崩溃</title>
   <link rel="stylesheet" href="styles.css">
@@ -12,128 +12,132 @@
   <a class="skip-link" href="#actions">跳至本月行动</a>
   <header class="command-header">
     <div class="brand-row">
-      <div>
-        <p class="eyebrow">战时生产委员会 · 经济模拟原型</p>
-        <h1>战时工业：动员与崩溃</h1>
+      <div class="brand">
+        <h1>战时工业<span>：动员与崩溃</span></h1>
+        <span id="phaseBadge" class="phase-badge">和平准备期</span>
       </div>
       <div class="header-tools">
-        <span id="phaseBadge" class="phase-badge">和平准备期</span>
-        <button id="rulesButton" class="text-button" type="button">玩法说明</button>
+        <button id="undoButton" type="button" disabled>撤回上月</button>
+        <button id="restartTopButton" type="button">重开战役</button>
+        <button id="simButton" class="sim-button" type="button" aria-haspopup="dialog">多路线仿真对比</button>
+        <button id="rulesButton" type="button" aria-haspopup="dialog">玩法说明</button>
       </div>
     </div>
     <div class="campaign-progress">
-      <div class="campaign-progress__label">
-        <span>24个月动员周期</span>
-        <span>第7月进入战争</span>
-      </div>
-      <div id="campaignTrack" class="campaign-track" aria-label="24个月战役进度"></div>
+      <strong id="monthLabel" aria-live="polite"></strong>
+      <div id="campaignTrack" class="campaign-track" aria-label="24 个月战役进度"></div>
+      <span id="phaseDetail"></span>
     </div>
     <div id="topStats" class="top-stats" aria-label="国家状态总览"></div>
   </header>
 
   <main class="dashboard">
     <section class="left-column" aria-label="经济监控区">
-      <article class="panel economy-panel">
+      <article class="panel economy-panel" id="economy">
         <div class="section-heading">
-          <div>
-            <p class="section-kicker">经济态势</p>
-            <h2>国家经济状态</h2>
-          </div>
-          <span id="riskLabel" class="risk-label">● 运转稳定</span>
+          <h2>经济态势</h2>
+          <span id="riskLabel" class="risk-label"></span>
         </div>
         <div class="progress-group">
-          <div class="progress-header"><span>战争经济压力</span><strong id="pressureText">10 / 100</strong></div>
+          <div class="progress-header"><span>战争经济压力</span><strong id="pressureText"></strong></div>
           <div class="meter pressure-meter"><div id="pressureBar" class="meter-fill"></div><span class="threshold t50">50</span><span class="threshold t75">75</span></div>
         </div>
         <div class="progress-group">
-          <div class="progress-header"><span>装备生产目标</span><strong id="productionText">0 / 6200</strong></div>
-          <div class="meter production-meter"><div id="productionBar" class="meter-fill"></div></div>
+          <div class="progress-header"><span>装备生产目标</span><strong id="productionText"></strong></div>
+          <div class="meter"><div id="productionBar" class="meter-fill"></div></div>
         </div>
         <div id="economyFacts" class="fact-grid"></div>
-        <div id="projectStrip" class="bond-strip" aria-live="polite"></div>
-        <div id="bondStrip" class="bond-strip" aria-live="polite"></div>
+        <div id="pressureBill" class="pressure-bill"></div>
+        <div id="projectStrip" class="schedule"></div>
+        <div id="bondStrip" class="schedule"></div>
       </article>
 
       <article class="panel chart-panel">
-        <div class="section-heading compact-heading">
-          <div>
-            <p class="section-kicker">24个月趋势</p>
-            <h2>经济趋势</h2>
-          </div>
-          <div class="chart-legend" aria-label="图例">
-            <span><i class="legend-line pressure-line"></i>压力（实线）</span>
-            <span><i class="legend-line production-line"></i>装备（虚线）</span>
+        <div class="section-heading">
+          <h2>经济趋势</h2>
+          <div id="trendTabs" class="switch" role="group" aria-label="经济趋势视图">
+            <button type="button" data-view="pressure" aria-pressed="true">压力 × 累计装备</button>
+            <button type="button" data-view="support" aria-pressed="false">支撑率 × 稳定度</button>
           </div>
         </div>
-        <svg id="trendChart" class="trend-chart" viewBox="0 0 620 190" role="img" aria-labelledby="chartTitle chartDesc">
-          <title id="chartTitle">战争经济压力与累计装备产量趋势</title>
-          <desc id="chartDesc">横轴为回合，左轴为压力，右轴为累计装备产量。</desc>
-        </svg>
+        <div id="trendLegend" class="chart-legend"></div>
+        <svg id="trendChart" class="trend-chart" role="img" aria-labelledby="chartTitle chartDesc"></svg>
       </article>
 
       <article class="panel log-panel">
-        <div class="section-heading compact-heading">
-          <div><p class="section-kicker">战报记录</p><h2>回合日志</h2></div>
-          <span class="log-hint">最近 10 条</span>
-        </div>
-        <ol id="eventLog" class="event-log" aria-live="polite"></ol>
+        <div class="section-heading"><h2>回合日志</h2><span class="log-hint">最近 10 条</span></div>
+        <ol id="eventLog" class="event-log" aria-label="最近的月度记录" aria-live="polite" tabindex="0"></ol>
       </article>
     </section>
 
     <section id="actions" class="panel actions-panel" aria-labelledby="actionsTitle">
       <div class="section-heading">
-        <div>
-          <p class="section-kicker">本月只能签发一道命令</p>
-          <h2 id="actionsTitle">选择本月主要行动</h2>
-        </div>
-        <span id="turnDirective" class="turn-directive">第 1 月命令待下达</span>
+        <h2 id="actionsTitle">本月行动</h2>
+        <span id="turnDirective" class="turn-directive"></span>
+        <a class="economy-link" href="#economy">查看经济态势 ↓</a>
       </div>
       <div id="actionGrid" class="action-grid"></div>
       <div class="turn-end-bar" aria-label="结束回合操作栏">
         <div class="end-turn-copy">
-          <span class="end-turn-kicker">不追加政策</span>
-          <strong>本月不执行额外政策，保留政治点</strong>
-          <span id="endTurnPreview" class="end-turn-preview">正在计算月末结果…</span>
+          <strong id="endTurnStatus"></strong>
+          <span id="endTurnPreview"></span>
         </div>
-        <div class="end-turn-command">
-          <span id="endTurnStatus" class="end-turn-status">可随时结束本回合</span>
-          <button id="endTurnButton" class="end-turn-button" type="button">结束本回合</button>
-        </div>
+        <button id="endTurnButton" class="primary-button" type="button">结束本回合</button>
       </div>
-      <p class="action-footnote">上方九项为本月政策；下方按钮只推进时间并进行月末结算。</p>
     </section>
   </main>
 
-  <footer class="credit-line">策划与数值设计：曹跃民　/　使用 Codex 辅助开发</footer>
+  <footer class="credit-line">系统与数值设计　曹跃民</footer>
 
-  <dialog id="messageDialog" class="modal message-modal">
-    <div class="modal-mark" aria-hidden="true">!</div>
-    <p class="section-kicker">国家公报</p>
+  <dialog id="messageDialog" class="modal" aria-labelledby="messageTitle">
     <h2 id="messageTitle">国家公告</h2>
     <p id="messageBody"></p>
     <button id="messageClose" class="primary-button" type="button">确认并继续</button>
   </dialog>
 
-  <dialog id="rulesDialog" class="modal rules-modal">
-    <div class="modal-header"><div><p class="section-kicker">指挥手册</p><h2>玩法说明</h2></div><button id="rulesClose" class="icon-button" type="button" aria-label="关闭玩法说明">×</button></div>
+  <dialog id="rulesDialog" class="modal rules-modal" aria-labelledby="rulesTitle">
+    <div class="modal-header"><h2 id="rulesTitle">玩法说明</h2><button id="rulesClose" class="icon-button" type="button" aria-label="关闭玩法说明">×</button></div>
     <div class="rules-content">
-      <section><h3>你的任务</h3><p>24 个月内生产至少 <strong>6200</strong> 装备；结算时压力必须低于 75、稳定度至少为 30，并且没有未结算的延期代价。第 7 月战争自动爆发。</p></section>
-      <section><h3>每月流程</h3><p>每月可选择一项政策，也可以结束回合。行动生效后，依次结算到期项目、生产、政治点、动员压力、民用支撑压力、长期战争、债券与占领区风险，以及高压稳定度损失。</p></section>
-      <section><h3>关键公式</h3><p>军事负载＝军用工厂＋0.5×船坞；支撑率＝民用工厂÷军事负载；月产量＝军工×8×动员倍率×支撑倍率×压力倍率。</p></section>
-      <section><h3>建设与转换</h3><p>新建工厂需要 2 个月投产，但能保留民用基础；工厂转换当月生效，却会降低支撑率并立即增加压力。</p></section>
-      <section><h3>压力为何增加</h3><p>高动员、民用支撑不足、战争超过 9 个月、到期债券与占领区治理反噬都会推高压力。压力 50 起降低产量并持续损失稳定度。</p></section>
-      <section><h3>胜负</h3><p>压力达到 100 或稳定度降至 0 会立即失败。第 24 月还需满足装备、压力、稳定度和延期代价四项条件。</p></section>
+      <section><h3>胜利条件</h3><p>第 24 月结束时，装备至少 6,200，压力低于 75，稳定度至少 30。债券和占领区风险须全部结清。压力达到 100 或稳定度降至 0，战役立即失败。</p></section>
+      <section><h3>每月一道命令</h3><p>点击政策立即结算，或直接结束回合保留政治点。每月收入 10 政治点。第 7 月开战，第 16 月起每月额外增加 0.75 压力。</p></section>
+      <section><h3>民用支撑率</h3><p>民用工厂 ÷（军用工厂 + 0.5 × 船坞）。低于 90%、75%、60% 时，支撑倍率依次降至 0.94、0.86、0.72，每月压力分别增加 0.5、1.2、2.5。</p></section>
+      <section><h3>本月产量</h3><p>军工 × 8 × 动员倍率 × 支撑倍率 × 压力倍率 × 行动倍率，四舍五入。项目在开工两个月后投产，当月即计入生产。转换立即生效。</p></section>
+      <section><h3>压力与稳定度</h3><p>生产时压力达到 50 或 75，产量分别降至 90% 或 78%。月末按新压力扣除 1 或 3 点稳定度。总动员另扣 1 点。</p></section>
+      <section><h3>试算与接管</h3><p>账单以直接结束回合估算。使用「撤回上月」换一个决策，或在仿真对比中接管第 16 月。重开战役和接管都会替换当前进度。</p></section>
     </div>
     <button id="rulesDone" class="primary-button" type="button">返回指挥部</button>
   </dialog>
 
-  <dialog id="resultDialog" class="modal result-modal">
-    <p id="resultKicker" class="section-kicker">战役结算</p>
-    <h2 id="resultTitle">战役结算</h2>
-    <p id="resultReason" class="result-reason"></p>
+  <dialog id="simDialog" class="modal sim-modal" aria-labelledby="simTitle">
+    <div class="modal-header">
+      <h2 id="simTitle">24 回合多策略数值仿真实验室</h2>
+      <button id="simClose" type="button" class="icon-button" aria-label="关闭仿真实验室">×</button>
+    </div>
+    <div id="simTabs" class="switch" role="group" aria-label="对比指标">
+      <button type="button" data-metric="equipment" aria-pressed="true">累计装备</button>
+      <button type="button" data-metric="pressure" aria-pressed="false">战争经济压力</button>
+      <button type="button" data-metric="supportRatio" aria-pressed="false">民用支撑率</button>
+      <button type="button" data-metric="stability" aria-pressed="false">稳定度</button>
+    </div>
+    <div id="simLegend" class="chart-legend"></div>
+    <svg id="simChart" class="trend-chart" role="img" aria-labelledby="simChartTitle simChartDesc"></svg>
+    <div class="scrubber">
+      <label for="simMonth" id="simMonthLabel"></label>
+      <input id="simMonth" type="range" min="1" max="24" value="16" aria-label="查看各月数据">
+    </div>
+    <div class="sim-heading"><h3>终局对比</h3><p>接管将替换当前战役，从第 16 月月初开始，前 15 个月可撤回。</p></div>
+    <div id="simResults"></div>
+  </dialog>
+
+  <dialog id="resultDialog" class="modal result-modal" aria-labelledby="resultTitle">
+    <div class="modal-header"><h2 id="resultTitle">战役结算</h2><button id="resultClose" type="button" class="icon-button" aria-label="查看终局面板">×</button></div>
+    <p id="resultReason"></p>
     <div id="resultStats" class="result-stats"></div>
     <div id="resultAnalysis" class="result-analysis"></div>
-    <button id="restartButton" class="primary-button" type="button">重新开始</button>
+    <div class="result-tools">
+      <button id="resultUndo" type="button">撤回上月</button>
+      <button id="restartButton" class="primary-button" type="button">重开战役</button>
+    </div>
   </dialog>
 
   <script src="game.js"></script>
